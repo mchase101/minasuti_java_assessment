@@ -6,66 +6,100 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class Student
-    extends Person
-    implements Evaluation
-{
-    private double average;
+public class Student extends Person implements Evaluation {
 
     private final List<Course> courses = new ArrayList<>();
 
+    // ApprovedCourses is now part of the program flow.
+    // It stores courses approved for this student before enrollment.
     private final Map<String, Course> approvedCourses = new HashMap<>();
+    // <courseId, grade>
+    private final Map<String, Double> courseGrade = new HashMap<>();
 
-    public Student( String id, String name, String email, Date birthDate )
-    {
-        super( id, name, email, birthDate );
+    private double average;
+
+    public Student(String id, String name, String email, Date birthDate) {
+        super(id, name, email, birthDate);
     }
 
-    public void enrollToCourse( Course course )
-    {
-        //TODO implement this method
+    public void enrollToCourse(Course course) {
+        //TODO (DONE) implement this method
+        // Check if the course DOES NOT exist in courses
+        // then we add the course to courses
+
+        if (!courses.contains(course)) {
+            courses.add(course);
+        }
     }
 
-    public void registerApprovedCourse( Course course )
-    {
-        approvedCourses.put( course.getCode(), course );
+    // Approve Course for Student
+    public void registerApprovedCourse(Course course) {
+        approvedCourses.put(course.getCode(), course);
     }
 
-    public boolean isCourseApproved( String courseCode )
-    {
-        //TODO implement this method
-        return false;
+    // Used by Course Menu option 7 before enrollment
+    public boolean isCourseApproved(String courseCode) {
+        //TODO (DONE) implement this method
+        return approvedCourses.containsKey(courseCode);
+    }
+    // CHALLENGE IMPLEMENTATION
+    public String setGrade(String courseId, double score) {
+        if (isAttendingCourse(courseId)) {
+            courseGrade.put(courseId, score);
+            return String.format("Score for course ID: %s is recorded successfully.", courseId);
+        }
+
+        return String.format("Student did not take the course ID: %s.", courseId);
     }
 
-    // CHALLENGE IMPLEMENTATION: Read README.md to find instructions on how to solve. 
-    public List<Course> findPassedCourses( Course course )
-    {
-        //TODO implement this method
+    public List<Course> findPassedCourses() {
+        //TODO (DONE) implement this method
+        List<Course> passedCourses = new ArrayList<>();
+
+        courseGrade.forEach((courseId, grade) -> {
+            // find the course by the courseId
+            // get the course credit
+            // if score is greater than avg of course credit
+            // add to the passedCourses
+            Course course = findCourseById(courseId);
+
+            if (course != null && grade >= (double) course.getCredits() / 2) {
+                passedCourses.add(course);
+            }
+        });
+
+        return passedCourses;
+    }
+
+    public boolean isAttendingCourse(String courseCode) {
+        //TODO (DONE) implement this method
+        // returns true / false
+        return findCourseById(courseCode) != null;
+    }
+
+    private Course findCourseById(String courseCode) {
+        for (Course course : courses) {
+            if (course.getCode().equals(courseCode)) {
+                return course;
+            }
+        }
+
         return null;
     }
 
-    public boolean isAttendingCourse( String courseCode )
-    {
-        //TODO implement this method
-        return false;
-    }
-
     @Override
-    public double getAverage()
-    {
+    public double getAverage() {
         return average;
     }
 
     @Override
-    public List<Course> getApprovedCourses()
-    {
-        //TODO implement this method
-        return null;
+    public List<Course> getApprovedCourses() {
+        //TODO (DONE) implement this method
+        return courses;
     }
 
     @Override
-    public String toString()
-    {
+    public String toString() {
         return "Student {" + super.toString() + "}";
     }
 }
